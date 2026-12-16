@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><title>Дед Мороз — подарки</title></head>
+<body>
+  <h1>🎅 Подарки от Деда Мороза</h1>
+  <p>Обменивайте баллы добрых дел на подарки!</p>
+  <nav>
+    <a href="/gifts">Каталог</a> |
+    <% if (userId) { %>
+      <a href="/profile">Профиль</a> |
+      <a href="/orders">Мои заказы</a> |
+      <a href="#" id="logout">Выйти</a>
+    <% } else { %>
+      <a href="/login">Войти</a> |
+      <a href="/register">Регистрация</a>
+    <% } %>
+  </nav>
+  <script>
+    document.getElementById('logout')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/auth/logout', { method: 'POST' });
+      location.href = '/';
+    });
+  </script>
+</body>
+</html>

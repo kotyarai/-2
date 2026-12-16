@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Каталог подарков</title>
+  <style>
+    .gift-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 20px; }
+    .gift-item {
+      width: 240px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .gift-item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+  <h1>Каталог подарков</h1>
+  <p>Ваши баллы: <span id="points"><%= userPoints %></span></p>
+
+  <ul id="giftList" class="gift-list">
+    <% gifts.forEach(g => { %>
+      <li class="gift-item" data-id="<%= g.id %>">
+        <img src="<%= g.imageUrl %>"
+             alt="<%= g.title %>"
+             onerror="this.src='/images/default-gift.png'" />
+        <h3><%= g.title %></h3>
+        <p><%= g.description %></p>
+        <p><b><%= g.priceInPoints %></b> баллов</p>
+        <p>В наличии: <%= g.stock %></p>
+        <% if (loggedIn) { %>
+          <button class="order-btn" data-id="<%= g.id %>" <%= g.stock === 0 ? 'disabled' : '' %>>
+            Оформить
+          </button>
+        <% } %>
+      </li>
+    <% }); %>
+  </ul>
+
+  <div id="msg" style="color:green"></div>
+  <a href="/">На главную</a>
+
+  <script>
+    const messageEl = document.getElementById('msg');
+    const pointsEl = document.getElementById('points');
+    document.querySelectorAll('.order-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ giftId: Number(btn.dataset.id) }),
+        });
+        if (res.ok) {
+          messageEl.style.color = 'green';
+          messageEl.textContent = 'Заказ оформлен!';
+          const me = await fetch('/api/me').then(r => r.json());
+          pointsEl.textContent = me.points;
+        } else {
+          messageEl.style.color = 'red';
+          messageEl.textContent = (await res.json()).error;
+        }
+      };
+    });
+  </script>
+</body>
+</html>

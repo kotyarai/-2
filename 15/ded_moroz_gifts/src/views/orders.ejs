@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head><title>Мои заказы</title></head>
+<body>
+  <h1>Мои заказы</h1>
+  <ul id="orderList">
+    <% orders.forEach(o => { %>
+      <li data-id="<%= o.id %>">
+        <%= o.Gift.title %> — <%= o.Gift.priceInPoints %> баллов — статус: <span class="status"><%= o.status %></span>
+        <% if (o.status !== 'cancelled' && o.status !== 'delivered') { %>
+          <button class="cancel-btn" data-id="<%= o.id %>">Отменить</button>
+        <% } %>
+      </li>
+    <% }); %>
+  </ul>
+  <a href="/profile">Профиль</a>
+  <script>
+    document.querySelectorAll('.cancel-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const res = await fetch(`/api/orders/${btn.dataset.id}`, { method: 'DELETE' });
+        if (res.ok) location.reload();
+        else alert((await res.json()).error);
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><title>Вход</title></head>
+<body>
+  <h1>Вход</h1>
+  <form id="loginForm">
+    <input name="email" type="email" placeholder="Email" required />
+    <input name="password" type="password" placeholder="Пароль" required />
+    <button type="submit">Войти</button>
+  </form>
+  <div id="error" style="color:red"></div>
+  <a href="/register">Регистрация</a>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const errorEl = document.getElementById('error');
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(fd)),
+      });
+      if (res.ok) location.href = '/profile';
+      else errorEl.textContent = (await res.json()).error;
+    };
+  </script>
+</body>
+</html>
